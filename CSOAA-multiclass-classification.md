@@ -3,7 +3,7 @@ Cost Sensitive One Against All ([CSOAA](https://github.com/VowpalWabbit/vowpal_w
 
 We will use abalone dataset and will try to predict age groups (based on number of abalone shell rings) from physical measurements
 
-```
+```r
 library(mltools)
 library(rvw)
 
@@ -15,7 +15,7 @@ data_full <- abalone
 
 Split number of rings into groups with equal (as possible) number of observations
 
-```
+```r
 data_full$group <- bin_data(data_full$rings, bins=3, binType = "quantile")
 group_lvls <- levels(data_full$group)
 levels(data_full$group) <- c(1, 2, 3)
@@ -23,7 +23,7 @@ levels(data_full$group) <- c(1, 2, 3)
 
 Prepare variables for CSOAA algorithm
 
-```
+```r
 data_full$cost_class_1 <- ifelse(data_full$group == 1, 0.8, 0.1)
 data_full$cost_class_2 <- ifelse(data_full$group == 2, 0.8, 0.1)
 data_full$cost_class_3 <- ifelse(data_full$group == 3, 0.8, 0.1)
@@ -33,26 +33,26 @@ data_full$tag <- sapply(1:nrow(data_full), function(x) paste0("ex",x))
 
 Prepare indices to split data
 
-```
+```r
 ind_train <- sample(1:nrow(data_full), 0.8*nrow(data_full))
 ```
 
 Split data into train and test subsets
 
-```
+```r
 df_train <- data_full[ind_train,]
 df_test <- data_full[-ind_train,]
 ```
 Set up CSOAA VW model
 
-```
+```r
 vwmodel <- vwsetup(dir = "./",
                    option = "csoaa", num_classes = 3)
 ```
 
 Train and test
 
-```
+```r
 vwtrain(vwmodel, data = df_train,
         namespaces = list(NS1 = list("sex", "rings"), NS2 = list("diameter", "length", "height")),
         targets = c("cost_class_1", "cost_class_2", "cost_class_3"), tag = "tag"
@@ -98,7 +98,7 @@ vwtrain(vwmodel, data = df_train,
 #> total feature number = 20044
 ```
 
-```
+```r
 vwpreds <- predict(vwmodel, data = df_test, full_probs = T, quiet = T)
 
 head(vwpreds)
