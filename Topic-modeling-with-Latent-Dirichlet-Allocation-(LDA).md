@@ -12,7 +12,7 @@ Original reference: [The 4 Universities Data Set](http://www.cs.cmu.edu/afs/cs.c
 
 We use a preprocessed version of this dataset from Ana Cardoso-Cachopo PhD [thesis](http://ana.cachopo.org/datasets-for-single-label-text-categorization).
 
-```
+```r
 data_url <- "http://ana.cachopo.org/datasets-for-single-label-text-categorization/webkb-test-stemmed.txt"
 lda_data <- read.delim(file = data_url, header = F, stringsAsFactors = F)
 names(lda_data) <- c("topic", "text")
@@ -20,7 +20,7 @@ names(lda_data) <- c("topic", "text")
 
 Clear out empty lines.
 
-```
+```r
 lda_data <- lda_data[!(lda_data$text == ""), ]
 # Prepare a vocabulary from all documents.
 lda_vocab <- sort(unique(unlist(strsplit(lda_data$text, " "))))
@@ -30,7 +30,7 @@ In order to use VW LDA algorithm, we have to convert plain text to `"word:word_c
 Also, we replace the words with their indexes in the vocabulary.
 This is needed if we want to easily decode feature hashes later and show topics in a human-readable format.
 
-```
+```r
 lda_data$features <- sapply(lda_data$text, function(x) {
     splitted_words <- unlist(strsplit(x, " "))
     counted_words <- aggregate(data.frame(count=splitted_words), list(word=splitted_words), length)
@@ -46,17 +46,21 @@ lda_data$features <- sapply(lda_data$text, function(x) {
 
 Calculate required number of bits (b) for feature hashes range: [0, 2^(b) - 1].
 
-```bits <- ceiling(log2(length(lda_vocab)))```
+```r
+bits <- ceiling(log2(length(lda_vocab)))
+```
 
 Total number of unique documents in data
 
-```num_docs <- as.numeric(nrow(lda_data))```
+```r
+num_docs <- as.numeric(nrow(lda_data))
+```
 
 ## LDA model
 
 Now we can set up a LDA model.
 
-```
+```r
 library(rvw)
 lda_model <- vwsetup(feature_params = list(bit_precision=bits),
                      optimization_params = list(initial_t=1, power_t=0.5), # Parameters for learning rate schedule
@@ -68,7 +72,7 @@ lda_model <- vwsetup(feature_params = list(bit_precision=bits),
 
 And start learning a set of topics.
 
-```
+```r
 vwtrain(vwmodel = lda_model,
         data = lda_data,
         namespaces = list(" " = "features"),
@@ -115,7 +119,7 @@ vwtrain(vwmodel = lda_model,
 
 Here we get our topic predictions for each word from regressor values.
 
-```
+```r
 vwout <- vwaudit(vwmodel = lda_model)
 head(vwout)
 ```
@@ -140,7 +144,7 @@ Each line of vwout corresponds to a single feature (a single word in our case). 
 Now we need to post-process this output to get final word - topic correspondences.
 First, filter out zero valued features.
 
-```
+```r
 selected_rows <- apply(vwout[, 3:9], 1, function(x) {
     !all(x == 0)
 })
@@ -152,7 +156,7 @@ And finaly:
 1. Connect words from prepared vocabulary with feature hashes from our model.
 2. Connect words with a maximum valued topic prediction.
 
-```
+```r
 lda_results <- data.frame(
     word = lda_vocab,
     topic = apply(vwout[order(vwout$Hashes), 3:9], 1, function(x) {
