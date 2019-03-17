@@ -11,7 +11,7 @@ First you have to get **Vowpal Wabbit** from [here](https://github.com/JohnLangf
 
 And then install the **rvw** package using `devtools`:
 
-```{r installation, message=FALSE, eval=FALSE}
+```r
 library(devtools)
 install_github("rvw-org/rvw")
 ```
@@ -24,7 +24,7 @@ install_github("rvw-org/rvw")
 
 Here we will try to predict the age group of abalone (based on number of abalone shell rings) from physical measurements. We will use Abalone Data Set from [UCI Machine Learning Repository](https://archive.ics.uci.edu/ml/datasets/Abalone).
 
-```{r data}
+```r
 library("rvw")
 library("mltools")  # We need "mltools" for data preparation
 library("magrittr") # We use "magrittr" for its "pipe" operator
@@ -57,7 +57,7 @@ Each example should be formatted as follows:
 [Label] [Importance] [Base] [Tag]|Namespace Features |Namespace Features ... |Namespace Features
 ```
 One row from `df_train`:   
-```{r df_train, error=FALSE, message=FALSE, results="hide"} 
+```r
 df_train[1,]
 ```
 
@@ -74,7 +74,7 @@ will be converted to:
 
 Such conversion can be done using `df2vw()` function:
 
-```{r conversion}
+```r
 train_file_path <- file.path(tempdir(), "df_train.vw")
 test_file_path <- file.path(tempdir(), "df_test.vw")
 # For df_train
@@ -101,7 +101,7 @@ Arguments we use here:
 ### Basic usage
 
 First we set up our **Vowpal Wabbit** model:
-```{r setup}
+```r
 vwmodel <- vwsetup(general_params = list(random_seed=1),
                    feature_params = list(quadratic="bc"),
                    optimization_params = list(learning_rate=0.05, l1=1E-7),
@@ -118,7 +118,7 @@ Arguments we use here:
 
 ***
 It is also possible to specify parameters directly, like in CL version of **Vowpal Wabbit**:
-```{r cl_setup, error=FALSE, message=FALSE, results="hide"}
+```r
 vwsetup(
     params_str = "--random_seed 1 --quadratic bc --learning_rate 0.05 --l1 1E-7 --ect 3"
 )
@@ -129,7 +129,7 @@ This mode is generally not recomended, as it doesn't have parameters checking. A
 
 Now we are ready to start training our model:
 
-```{r training, error=FALSE, message=FALSE, results="hide"}
+```r
 vwtrain(vwmodel = vwmodel, data = train_file_path, passes = 100)
 ```
 
@@ -179,7 +179,7 @@ vwtrain(vwmodel = vwmodel, data = train_file_path, passes = 100)
 
 And finally compute predictions using trained model:
 
-```{r predicting, error=FALSE, message=FALSE, results="hide"}
+```r
 vw_pred <- predict(object = vwmodel, data = test_file_path)
 ```
 
@@ -229,7 +229,7 @@ Arguments we use here:
 ### Accessing the results
 
 If we want to review parameters of our model and evaluation results we can simply print `vwmodel`:
-```{r printing, error=FALSE, message=FALSE, results="hide"}
+```r
 vwmodel
 ```
 
@@ -306,7 +306,7 @@ vwmodel
 
 
 For more in-depth analysis of our model we can inspect weights of the final regressor:
-```{r audit, error=FALSE, message=FALSE, results="hide"}
+```r
 vwaudit(vwmodel = vwmodel)
 ```
 
@@ -338,7 +338,7 @@ vwaudit(vwmodel = vwmodel)
 ```
 
 Also it is possible to access and modify parameters of our model
-```{r params_1, error=FALSE, message=FALSE, results="hide"}
+```r
 # Show the learning rate of our model
 vwparams(vwmodel = vwmodel, name = "learning_rate")
 ```
@@ -348,7 +348,7 @@ vwparams(vwmodel = vwmodel, name = "learning_rate")
 
 ```
 
-```{r params_2, error=FALSE, message=FALSE, results="hide"}
+```r
 # Change it to 0.1
 vwparams(vwmodel = vwmodel, name = "learning_rate") <- 0.1
 # And show again
@@ -363,7 +363,7 @@ vwparams(vwmodel = vwmodel, name = "learning_rate")
 
 We can add more learning algorithms to our model. For example we want to use *boosting* algorithm with 100 "weak" learners. Then we will just add this option to our model and train again:
 
-```{r boosting, error=FALSE, message=FALSE, results="hide"}
+```r
 vwmodel <- add_option(vwmodel, option = "boosting", num_learners=100)
 # We add *quiet = T* to hide output diagnostics.
 vwtrain(vwmodel = vwmodel, data = train_file_path, passes = 100, quiet = T)
@@ -414,7 +414,7 @@ vw_pred <- predict(object = vwmodel, data = test_file_path)
 ### Contextual Bandit algorithms in Vowpal Wabbit
 
 **Vowpal Wabbit** is famous for its the highly optimized Contextual Bandit algorithms and we can use them in **rvw** as well:
-```{r cb, error=FALSE, message=FALSE, results="hide"}
+```r
 cb_model <- vwsetup(general_params = list(random_seed=1),
                     feature_params = list(quadratic="bc"),
                     option = "cbify", num_classes = 3) %>%
